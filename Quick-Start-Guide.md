@@ -15,7 +15,7 @@
 5. You can check the admin interface by visiting [localhost:9000](http://localhost:9000/)
 6. Once you are happy with this, you may want to try proxying, for which you need an origins configuration file.
 7. Shut down Styx (you can use Ctrl+C from the terminal).
-8. Create an origins file (see [origins-configuration-documentation.yml](../distribution/conf/origins/origins-configuration-documentation.yml) for an example) at a location of your choosing, which we will call <PATH_TO_ORIGINS_FILE> 
+8. Create an origins file (see [origins-configuration-documentation.yml](https://github.com/HotelsDotCom/styx/blob/master/distribution/conf/origins/origins-configuration-documentation.yml) for an example) at a location of your choosing, which we will call <PATH_TO_ORIGINS_FILE> 
 9. Modify your Styx config file by adding the following line:
     * `originsFile: <PATH_TO_ORIGINS_FILE>`
 10. run `<YOUR_INSTALL_DIR>/bin/startup`
