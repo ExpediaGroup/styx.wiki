@@ -23,13 +23,13 @@ dependency to your `pom.xml` file.
 
 If, for some reason, you are unable to use maven, the modules can be found in the `lib/` folder inside the [Styx release](https://github.com/HotelsDotCom/styx/releases).   
 
-Please refer to this [example plugin code](../plugin-examples/src/main/java/com/hotels/styx/) to familiarise yourself with the plugin SPI.
+Please refer to this [example plugin code](https://github.com/HotelsDotCom/styx/tree/master/plugin-examples/src/main/java/com/hotels/styx) to familiarise yourself with the plugin SPI.
 
 ### Step-by-Step
 
 1. Create a Java project in your IDE of choice.
 2. Ensure that you have the required dependencies (see maven instructions above).
-3. Copy the classes from [example plugin code](../plugin-examples/src/main/java/com/hotels/styx/) into your project. For more information, consult [the plugins documentation](developer-guide/plugins.md).
+3. Copy the classes from [example plugin code](https://github.com/HotelsDotCom/styx/tree/master/plugin-examples/src/main/java/com/hotels/styx) into your project. For more information, consult [the plugins documentation](https://github.com/HotelsDotCom/styx/blob/master/docs/developer-guide/plugins.md).
 4. Modify the example to suit your interests.
 4. After compilation, bundle your plugin and any dependencies into a JAR file. Please note the location of the JAR file for use in configuring Styx.
 5. Add the following section to your Styx config file:
@@ -45,7 +45,7 @@ Please refer to this [example plugin code](../plugin-examples/src/main/java/com/
                 requestHeaderValue: "example-plugin-modified-request"
                 responseHeaderValue: "example-plugin-modified-response"
 
-6. Run Styx (see [Quick-start guide](quick-start.md)).
+6. Run Styx (see [Quick-start guide](https://github.com/HotelsDotCom/styx/wiki/Quick-Start-Guide)).
 7. Confirm that the plugin is configured by checking [the admin interface](http://localhost:9000/admin/plugins) and 
 finding it in the `enabled` list. 
 8. Send a request to [localhost:8080](http://localhost:8080) to test your plugin. In our example, the request should have appended
