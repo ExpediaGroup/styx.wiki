@@ -2,7 +2,7 @@
 ## Introduction to developing plugins
 
 This is a quick guide to developing plugins for the Styx platform. It is written with the assumption that you 
-are already familiar with running Styx. If not, please consult the [Quick-start guide](quick-start.md).
+are already familiar with running Styx. If not, please consult the [Quick-start guide](https://github.com/HotelsDotCom/styx/wiki/Quick-Start-Guide).
 
 We have not yet released our modules online as maven dependencies, but this is coming soon!
 
