@@ -10,4 +10,6 @@ Further documentation:
 * [User Guide](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide.md)
 * [Developer Guide](https://github.com/HotelsDotCom/styx/blob/master/docs/developer-guide.md)
 
+Discussion forums:
 
+* [styx-user](https://groups.google.com/forum/#!forum/styx-user) Google Groups forum.
