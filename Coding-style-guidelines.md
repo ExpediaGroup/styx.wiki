@@ -7,7 +7,7 @@ This document is a work-in-progress and as such does not contain a complete list
 
 * We use static imports wherever reasonable. We consider it reasonable when the signature of the method is sufficiently descriptive by itself (e.g. `java.nio.file.Files.readAllBytes`), but make exceptions when it is very vague (e.g. `java.nio.file.Paths.get`).
 
-* We do not use the asterisk import (e.g. `import static foo.bar.*`). This is to avoid writing misleading or confusing code.
+* We do not use the asterisk import (e.g. `import static foo.bar.MyClass.*`). This is to avoid writing misleading or confusing code.
 
 * A unit test should make sense when read in isolation. As such, any values that are going to be tested in the assertions should be kept literal. Furthermore these same values should appear in the set-up of the test (referring to the top of the test method, not the general 'setUp' method that sometimes appears in test classes).
 
