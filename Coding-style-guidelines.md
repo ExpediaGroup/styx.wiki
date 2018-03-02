@@ -1,9 +1,9 @@
 This document is a work-in-progress and as such does not contain a complete list of guidelines, nor are they in any order. Some of them may need further clarification.
 
 * Use simple English for naming. This includes but is not limited to:
- * don't use a complicated word when a simpler equivalent exists (e.g. `start` > `initialise`)
- * don't add words that state the obvious
- * when naming methods, try to only describe what is does, not its possible uses
+    * don't use a complicated word when a simpler equivalent exists (e.g. `start` > `initialise`)
+    * don't add words that state the obvious
+    * when naming methods, try to only describe what is does, not its possible uses
 
 * We use static imports wherever reasonable. We consider it reasonable when the signature of the method is sufficiently descriptive by itself (e.g. `java.nio.file.Files.readAllBytes`), but make exceptions when it is very vague (e.g. `java.nio.file.Paths.get`).
 
