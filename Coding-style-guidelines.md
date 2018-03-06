@@ -5,6 +5,8 @@ This document is a work-in-progress and as such does not contain a complete list
     * don't add words that state the obvious
     * when naming methods, try to only describe what is does, not its possible uses
 
+* When creating a variable for time, always specify the unit in the name (e.g. `timeSeconds`, `timeMillis` etc). This way we do not risk confusion. This goes for methods that return a time as well. For methods that accept time parameters, it is preferred to use two variables - one for time, another for unit (e.g. `java.util.concurrent.TimeUnit`). An exception to this rule is if the value is encapsulated in a class that handles units for us, such as `java.time.Duration`. 
+
 * We use static imports wherever reasonable. We consider it reasonable when the signature of the method is sufficiently descriptive by itself (e.g. `java.nio.file.Files.readAllBytes`), but make exceptions when it is very vague (e.g. `java.nio.file.Paths.get`).
 
 * We do not use the asterisk import (e.g. `import static foo.bar.MyClass.*`). This is to avoid writing misleading or confusing code.
