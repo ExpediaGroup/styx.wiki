@@ -14,3 +14,5 @@ This document is a work-in-progress and as such does not contain a complete list
 * A unit test should make sense when read in isolation. As such, any values that are going to be tested in the assertions should be kept literal. Furthermore these same values should appear in the set-up of the test (referring to the top of the test method, not the general 'setUp' method that sometimes appears in test classes).
 
 * We DO NOT yet have a convention for how to make code (particularly test code) multiplatform without creating clutter when dealing with paths or new-line characters. This needs to be decided.
+
+* Put public methods above private ones. This allows us to quickly find the "entry points" into a class without scrolling through implementation details.
