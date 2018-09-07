@@ -10,7 +10,9 @@ To facilitate a Styx 1.0 release:
 
 Issues blocking the Styx 1.0 API freeze:
 
-* https://github.com/HotelsDotCom/styx/pull/247
-* https://github.com/HotelsDotCom/styx/pull/249
-* Remove Netty `ByteBuf` from public styx-API HttpReques/Response classes.
-* Remove CodaHale `HealthCheckRegistry` from public styx-API.
+* Issues to be addressed before the API freeze are tagged with `styx-1.0` tag.
+  * https://github.com/HotelsDotCom/styx/issues?q=is%3Aissue+is%3Aopen+label%3Astyx-1.0
+* Improved HTTP streaming content handling
+  * Hide Netty `ByteBuf`
+  * Automatic reference counting
+  * Safer API to ensure consumers don't accidentally break the observable chain between Styx core and client
