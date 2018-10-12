@@ -16,3 +16,9 @@ This document is a work-in-progress and as such does not contain a complete list
 * We DO NOT yet have a convention for how to make code (particularly test code) multiplatform without creating clutter when dealing with paths or new-line characters. This needs to be decided.
 
 * Put public methods above private ones. This allows us to quickly find the "entry points" into a class without scrolling through implementation details.
+
+* When using fluent interfaces, call each method on a separate line, except in cases where it is very simple, e.g. passing in a single variable.
+
+* When processing multiple items, e.g. in an array or list, use the Java streaming API in cases where the index of the items being processed is not relevant.
+
+* As part of a general principle against clutter, avoid the `final` modifier except for fields and classes.
