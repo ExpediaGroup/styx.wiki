@@ -162,12 +162,12 @@ have been removed:
 * `body(byte[] content)`
 * `body(ByteBuf content)`
 
-The only way to set the content via the streaming message builders (`HttpRequest.Builder` or  ` `HttpResponse.Builder`) is 
+The only way to set the content via the streaming message builders (`LiveHttpRequest.Builder` or `LiveHttpResponse.Builder`) is 
 
-* `body(StyxObservable<ByteBuf> content)`
+* `body(ByteStream content)`
 
-This is to emphasise the streaming nature of the `HttpRequest` and `HttpResponse` messages.
-Use the `FullHttpRequest` and `FullHttpResponse` classes to construct a HTTP message with 
+This is to emphasise the streaming nature of `LiveHttpRequest` and `LiveHttpResponse` messages.
+Use the immutable `HttpRequest` and `HttpResponse` classes to construct a HTTP message with 
 full content. They have the following builder methods for the message body:
 
 `body(String content, Charset charset)`
@@ -184,26 +184,30 @@ In 0.7 API you can:
  response(OK).body("Hello").build();
 ```
 
-Now you must:
+This is no longer possible. Now you must:
 
 ```
- response(OK).body(StyxObservable.of("Hello", UTF_8)).build()
+ response(OK).body(Eventual.of(new ByteStream(aPublisher))).build()
 ```
 
-That is, the content string must be wrapped inside of a StyxObservable and the character encoding must be explicitly specified.
+Where `aPublisher` is a Reactive Streams compatible `Publisher`.
 
-The same effect can be achieved with FullHttpResponse abstraction:
+That is, the content stream must be created as a `ByteStream` instance, which is constructed
+from some compatible publisher.
+
+The preferred way, when the response body is of a fixed size and known in advance, is to create
+an immutable HTTP response and convert that to a live response:
 
 ```
-  FullHttpResponse.response(OK)
+  HttpResponse.response(OK)
       .body("Hello", UTF_8)
       .build()
-      .toStreamingResponse();
+      .stream();
 ```
 
 ### Aggregating Message Content
 
-Previously it was necessary to use the response.decode method which returns a HttpResponse.DecodedResponse instance. Like so:
+Previously it was necessary to use `response.decode` method which returns a `HttpResponse.DecodedResponse` instance. Like so:
 
 ```
 private ResponseWithBody doRequest(HttpRequest request) {
@@ -237,19 +241,18 @@ protected static class ResponseWithBody {
 }
 ```
 
-With new full HTTP messages this is lots easier:
+With new immutable HTTP messages this is much easier:
 
 ```
-private FullHttpResponse doRequest(HttpRequest request) {
-    return await(fromRxObservable(client.sendRequest(request))
-            .flatMap(response -> response.toFullHttpResponse(0x100000))
+private HttpResponse doRequest(LiveHttpRequest request) {
+    return await(client.sendRequest(request)
+            .flatMap(response -> response.aggregate(0x100000))
             .asCompletableFuture());
 }
 ```
 
 Notes:
-* The above example is from an unit test for a Styx plugin. Obviously you wouldn't block the thread in a Styx interceptor!
-* `client.sendRequest` still returns an RX observable. It is converted to a `StyxObservable` with `StyxObservables.fromRxObservable` method. This is necessary because `toFullHttpResponse` returns a `StyxObservable` and it needs to be bound into client's response observable.
+* The above example is from a unit test for a Styx plugin. Obviously you wouldn't block the thread in a Styx interceptor!
 * A call to `asCompletableFuture` converts `StyxObservable<FullHttpResponse>` to a Java 8 `CompletableFuture<FullHttpResponse>`.
 * A call to `await` blocks and waits for the result from `CompletableFuture<FullHttpResponse>`. 
 It conveniently converts the checked exceptions from CompletableFuture.get() into RuntimeExceptions, so the doRequest method signature is not polluted.
@@ -259,7 +262,7 @@ It conveniently converts the checked exceptions from CompletableFuture.get() int
 
 1. The `HttpHandler.handle` now has a new argument `HttpInterceptor.Context` which needs to be added to each implementation as a second parameter. However, in most cases the parameter can be safely ignored.
 
-2. Admin interface handlers now return a `StyxObservable` instead of `rx.Observable`. 
+2. Admin interface handlers now return a `Eventual<LiveHttpResponse>` instead of `rx.Observable`. 
 
 
 ## The Original Request
