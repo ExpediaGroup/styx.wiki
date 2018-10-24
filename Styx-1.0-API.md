@@ -2,20 +2,39 @@
 
 The Styx API as in 0.7 release train was developed for a small internal audience. It was also an experimental "best guess" before any "real" plugins existed. 
 
-Since then the audience has expanded and many new plugins have been implemented in different development teams. In the Styx core team we have received feedback and questions. We have made observations. We have identified areas of improvements in the 3rd party API. 
+Since then the audience has expanded and many new plugins have been implemented by different development teams. In the Styx core team we have received feedback and questions. We have made observations. We have identified areas of improvements in the 3rd party API. 
 
-Based on our observations we are introducing a new API. It better decouples the API from aspects of Styx implementation. It makes the API safer and more convenient to use. It will be better for 3rd party consumption. 
+Based on these observations we are introducing a new API. It better decouples the API fromStyx implementation
+aspects. It makes the API safer and more convenient to use. It will be better for 3rd party consumption. 
 
 The new API:
 
-* Hides the `rx.Observale` behind a new `StyxObservable` interface. This is a significant improvement because the we will be able to change the underlying observable (stream) library without invalidating the styx API backwards compatibility. 
+* The new API is no longer pinned to 3rd party libraries like Rx Java. We have removed any 3rd party definitions 
+like `rx.Observale` from the public API. This is a significant improvement because we will be able to change 
+the underlying implementation and libraries without invalidating backwards compatibility. 
 
-* The new `StyxObservable` interface is safer than the old `rx.Observable`. This is because `rx.Observable` is very *generic* reactive stream abstraction, but Styx has a very *specific* use case of processing live network data streams. Many `rx.Observable` operations are not useful, and others are outright dangerous in this context. The new `StyxObservable` only exposes meaningful and safe operators that are useful for network data processing.
+* The new API is safer. This is because `rx.Observable` is very *generic* reactive stream abstraction, but Styx has a very *specific* use case of processing live network data streams. Many `rx.Observable` operations are not useful, and others are outright dangerous in this context. By replacing `rx.Observable` with classes more relevant to HTTP proxying, the new 1.0 API only allows safe and meaningful data processing operations.
 
-* Adds new `FullHttpRequest` and `FullHttpResponse` types. Old 0.7 API supported streaming HTTP messages only. Although useful in the proxy interceptors, the streaming messages were a real pain pretty much everywhere else. The new full message variants are really convenient way of sending, receiving, and processing finite sized HTTP messages especially in unit tests, admin handlers, and pretty much everywhere outside of proxy interceptors.
+* Revamped HTTP message class hierarchy. In particular:
+
+    * The old `HttpRequest` and `HttpResponse` classes have been renamed to `LiveHttpRequest` and
+      `LiveHttpResponse` to emphasise that the content body streams through as a sequence of byte buffer 
+      events. Rationale: We have witnessed new plugin developers breaking their application by
+      treating "live" HTTP streams as normal Java beans. Often this would lead to a broken content stream
+      and errors further up the plugin pipeline. The `Live` mnemonic in the class name is supposed to 
+      attract plugin developer's attention hoping to reduce unintentional mistakes.
+
+    * The new `HttpRequest` and `HttpResponse` objects are now immutable and "full" message objects 
+      containing both HTTP headers and body payload in a single object. They are designed to be far more
+      convenient in other applications like unit tests, admin handlers and pretty much everywhere 
+      outside of proxy interceptors.
+
+* New `ByteStream` class represents the body content stream in `LiveHttpRequest` and `LiveHttpResponse`
+  objects. It is no longer an `Observable<ByteBuf>`.
+
+* New `Eventual` class replaces `Observable<HttpResponse>` in the `HttpInterceptor.intercept` method.
 
 * Removed leaked abstractions from Netty, Guava, etc.
-
 
 # Plugin Migration
 
@@ -37,6 +56,29 @@ and
 * to: `import static com.hotels.styx.api.messages.HttpMethod.*`
 
 ## HTTP Message Builders
+
+### Replace Streaming Message Types
+
+The old `HttpRequest` and `HttpResponse` classes have been renamed to `LiveHttpRequest` and `LiveHttpResponse`, respectively.
+
+The `LiveHttpRequest` and `LiveHttpResponse` appear prominently in `HttpInterceptor.intercept` and `Chain.proceed` methods. Plugin code must be renamed accordingly.
+
+### Eventual 
+
+The `Interceptor.intercept` and `Chain.proceed` methods now return an `Eventual<LiveHttpResponse>`. 
+
+Replace any usage of `Observable` with new `Eventual` type. It supports:
+
+ - Creating new `Eventual` objects from value: `of`
+ - Creating new `Eventual` objects from a Reactive Streams `Publisher`
+ - Creating new `Eventual` objects from a Java 8 `CompletionStage`
+ - Creating new `Eventual` that fails with a `Throwable`: `error`
+ - Synchronously mapping values with `map`
+ - Asynchronously mapping values with `flatMap`
+ - Mapping errors with: `onError`
+
+
+
 
 ### New Import Locations
 
