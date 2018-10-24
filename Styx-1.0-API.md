@@ -87,19 +87,19 @@ and
 Static methods for building HTTP messages used to be part of the Builder class. To reduce line noise we have moved the builders up to the message class itself like so:
 
 * from: `import static com.hotels.styx.api.HttpResponse.Builder.response`
-* to: `import static com.hotels.styx.api.HttpResponse.response`
+* to: `import static com.hotels.styx.api.LiveHttpResponse.response`
 
 The relevant builders from the HttpRequest class have also been moved:
 
 * from: 
-```import static com.hotels.styx.api.HttpRequest.Builder.get
+```import static com.hotels.styx.api.LiveHttpRequest.Builder.get
 import static com.hotels.styx.api.HttpRequest.Builder.head
 import static com.hotels.styx.api.HttpRequest.Builder.post
 import static com.hotels.styx.api.HttpRequest.Builder.delete
 import static com.hotels.styx.api.HttpRequest.Builder.put
 import static com.hotels.styx.api.HttpRequest.Builder.patch
 ```
-* to: `import static com.hotels.styx.api.HttpRequest.*`
+* to: `import static com.hotels.styx.api.LiveHttpRequest.*`
 
 ### Http Message Constructors
 
@@ -110,7 +110,7 @@ private HttpRequest httpRequest = new HttpRequest.Builder(HttpMethod.GET).uri("w
 Now becomes:
 
 ```
-private HttpRequest httpRequest = new HttpRequest.Builder(HttpMethod.GET, "www.google.com").build();
+private LiveHttpRequest httpRequest = new LiveHttpRequest.Builder(HttpMethod.GET, "www.google.com").build();
 ```
 
 
@@ -118,42 +118,42 @@ private HttpRequest httpRequest = new HttpRequest.Builder(HttpMethod.GET, "www.g
 
 The new API will represent HTTP messages in two different flavours:
 
-1. Streaming HTTP messages: `HttpRequest` and `HttpResponse`. 
-2. Full HTTP messages: `FullHttpRequest`, `FullHttpResponse`.
+1. Streaming HTTP messages: `LiveHttpRequest` and `LiveHttpResponse`. 
+2. Immutable HTTP messages: `HttpRequest`, `HttpResponse`.
 
-The streaming and full variants are not interface compatible as per
+The live and full variants are not interface compatible as per
 [Liskov substitution principle](https://en.wikipedia.org/wiki/Liskov_substitution_principle) and therefore
 they form two separate class hierarchies. However it is easy to convert between the two:
 
-From a full to streaming:
+From immutable to live:
 
 ```
-// in FullHttpRequest:
-HttpRequest toStreamingRequest()
-```
-
-```
-// in FullHttpResponse:
-HttpResponse toStreamingResponse()
-```
-
-From streaming message to full:
-
-```
-// in HttpRequest
-StyxObservable<FullHttpRequest> toFullRequest(int maxContentBytes)
+// In immutable HttpRequest:
+LiveHttpRequest stream()
 ```
 
 ```
-// in HttpResponse
-StyxObservable<FullHttpResponse> toFullResponse(int maxContentBytes)
+// In immutable HttpResponse:
+LiveHttpResponse stream()
+```
+
+From live message to immutable:
+
+```
+// In LiveHttpRequest
+Eventual<HttpRequest> aggregate(int maxContentBytes)
+```
+
+```
+// In LiveHttpResponse
+Eventual<HttpResponse> aggregate(int maxContentBytes)
 ```
 
 
 ## Message Body Handling
 
-In the spirit of streaming HTTP messages, the `HttpRequest` and `HttpResponse` 
-content can *only* be set as `ByteBuf` stream. Therefore, the following builder methods
+In the spirit of streaming HTTP messages, the `LiveHttpRequest` and `LiveHttpResponse` 
+content can *only* be set as `ByteStream` object. Therefore, the following builder methods
 have been removed:
 
 * `body(HttpMessage body)`
