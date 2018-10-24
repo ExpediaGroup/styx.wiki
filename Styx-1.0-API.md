@@ -38,6 +38,30 @@ the underlying implementation and libraries without invalidating backwards compa
 
 # Plugin Migration
 
+
+
+## Replace Streaming Message Types
+
+The old `HttpRequest` and `HttpResponse` classes have been renamed to `LiveHttpRequest` and `LiveHttpResponse`, respectively.
+
+The `LiveHttpRequest` and `LiveHttpResponse` appear prominently in `HttpInterceptor.intercept` and `Chain.proceed` methods. Plugin code must be renamed accordingly.
+
+## Replace Observables with Eventual 
+
+The `Interceptor.intercept` and `Chain.proceed` methods now return an `Eventual<LiveHttpResponse>`. 
+
+Replace any usage of `Observable` with new `Eventual` type. It supports:
+
+ - Creating new `Eventual` objects from value: `of`
+ - Creating new `Eventual` objects from a Reactive Streams `Publisher`
+ - Creating new `Eventual` objects from a Java 8 `CompletionStage`
+ - Creating new `Eventual` that fails with a `Throwable`: `error`
+ - Synchronously mapping values with `map`
+ - Asynchronously mapping values with `flatMap`
+ - Mapping errors with: `onError`
+
+
+
 ## Replace Netty Definitions
 
 Replace Netty HTTP response status codes with Styx equivalents:
@@ -55,30 +79,8 @@ and
 * from: `import static io.netty.handler.codec.http.HttpMethod.*`
 * to: `import static com.hotels.styx.api.messages.HttpMethod.*`
 
+
 ## HTTP Message Builders
-
-### Replace Streaming Message Types
-
-The old `HttpRequest` and `HttpResponse` classes have been renamed to `LiveHttpRequest` and `LiveHttpResponse`, respectively.
-
-The `LiveHttpRequest` and `LiveHttpResponse` appear prominently in `HttpInterceptor.intercept` and `Chain.proceed` methods. Plugin code must be renamed accordingly.
-
-### Eventual 
-
-The `Interceptor.intercept` and `Chain.proceed` methods now return an `Eventual<LiveHttpResponse>`. 
-
-Replace any usage of `Observable` with new `Eventual` type. It supports:
-
- - Creating new `Eventual` objects from value: `of`
- - Creating new `Eventual` objects from a Reactive Streams `Publisher`
- - Creating new `Eventual` objects from a Java 8 `CompletionStage`
- - Creating new `Eventual` that fails with a `Throwable`: `error`
- - Synchronously mapping values with `map`
- - Asynchronously mapping values with `flatMap`
- - Mapping errors with: `onError`
-
-
-
 
 ### New Import Locations
 
