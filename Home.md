@@ -17,7 +17,7 @@ Documentation:
 
 Design and Implementation:
 
-* TBD
+* [Routing Object Model](https://github.com/HotelsDotCom/styx/wiki/Routing-Object-Engine)
 
 Discussion forums:
 
