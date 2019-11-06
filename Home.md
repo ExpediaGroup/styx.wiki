@@ -10,10 +10,14 @@ Welcome to Styx! Here are some documents to get you started:
 * [Introduction to developing plugins](https://github.com/HotelsDotCom/styx/wiki/Introduction-to-developing-plugins) - to learn the basics of plugin development
 * Styx [Docker image](https://hub.docker.com/r/hotelsdotcom/styx)
 
-Further documentation:
+Documentation:
 
 * [User Guide](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide.md)
 * [Developer Guide](https://github.com/HotelsDotCom/styx/blob/master/docs/developer-guide.md)
+
+Design and Implementation:
+
+* TBD
 
 Discussion forums:
 
