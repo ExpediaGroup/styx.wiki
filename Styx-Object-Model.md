@@ -1,60 +1,39 @@
 ## Problem Statement
 
-Styx application routing model was originally designed around its origin [configuration file structure](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md), and was implemented as a (relatively) monolithic unit. The application engine relies on the `BackendService` and `Origin` objects serialised from the origins.yaml file.
- 
-This is rather restrictive:
+Styx application routing was originally designed around its origin [configuration file structure](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md), and it was rather monolithic unit. It was also built around `BackendService` and `Origin` object model serialised directly from the origins.yaml file. 
 
-  - The file format dictates path prefix routing. This is because each application requires a "path" attribute.
-  - No additional traffic routing or shaping can happen after path prefix routing. 
-  - The monolithic router does not compose that well with additional features.
+The result is restrictive. For this reason we have designed a new highly compassable object model to specify how Styx routes incoming requests. Some of the early phases of the work is documented here: [Advanced Routing Configuration](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md).
 
-To lift these restrictions, we implemented a new highly composable routing object model. Some of this early work is documented here: [Advanced Routing Configuration](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md).
+As of writing (1.0.0.beta8 release) the new object model is still experimental. Therefore Styx Core contains both the old monolithic application routing engine and the new routing object engine.
 
-As of writing (1.0.0.beta6 release) the routing object model is still experimental. Therefore Styx Core contains both the old monolithic application routing engine and the new routing object engine.
+## Styx Object Model
 
-## New Routing Object Model
+Styx Core consist of 3 kinds of entities:
 
-We have split the monolithic application router in small functional units, which we call "routing objects". Each routing object implements a standard interface (`HttpHandler`). The routing objects have a standard configuration format that supports composition and named references. They share the standard storage, creation, and lifecycle mechanism in Styx Core. The resulting system is highly extensible and flexible in face of change.
+ 1. Data Plane entities filter and route incoming requests to appropriate backend services.
+ 2. Control Plane entities that monitor and configure data plane objects. Such as health check monitor.
+ 3. Servers, listen to incoming network traffic, and pass them on to data plane.
 
-A routing object consist of:
-- A unique name
-- Set of tags
+Styx has a common configuration object framework that covers all these 3 entities. It provides a standard configuration format, validation, loading, storage, and lifecycle management.
+
+A Styx configuration object has:
+
+- An unique name (among similar "entities")
 - Type
+- Tags
 - Configuration (in yaml)
 
 ### Example
 
-An old application router can be replicated with routing objects. Consider the following
-topology:
-
 ```
-      PathPrefixRouter 
-              |                                       +--- HostProxy (tag: landing)
-              |  "/"                                  |         
-              +------------> LoadBalancingGroup ------+
-              |                app: landing           |
-              |                                       +--- HostProxy (tag: landing)
-              |
-              |
-              |
-              |  "/api/"
-              +------------> LoadBalancingGroup ------+--- HostProxy (tag: apiServer)
-                               app: apiServer         |
-                                                      +--- HostProxy (tag: apiServer)
-
-```
-
-This can be built with following routing object configuration. 
-
-```
-httpPipeline:
+routingObjects:
+  root:
     type: PathPrefixRouter
     config:
       routes:
         - { prefix: /, destination: landingApp }
         - { prefix: /api/, destination: apiServer }
 
-routingObjects:
   landingApp:
     type: LoadBalancingGroup
     config:
@@ -95,7 +74,55 @@ routingObjects:
 
 ```
 
+## Data Plane Objects
+
+You will use routing objects to declare the data plane behaviour. 
+The previous example corresponds to the following data plane object graph:
+
+```
+      PathPrefixRouter 
+              |                                       +--- HostProxy (tag: landing)
+              |  "/"                                  |         
+              +------------> LoadBalancingGroup ------+
+              |                app: landing           |
+              |                                       +--- HostProxy (tag: landing)
+              |
+              |
+              |
+              |  "/api/"
+              +------------> LoadBalancingGroup ------+--- HostProxy (tag: apiServer)
+                               app: apiServer         |
+                                                      +--- HostProxy (tag: apiServer)
+
+```
+
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
+
+### Object Reference
+
+#### Load Balancing Group
+
+#### Host Proxy
+
+#### Condition Router
+
+#### Path Prefix Router
+
+#### Interceptor Pipeline
+
+
+## Control Plane Objects
+
+### Object Reference
+
+#### Health Check Monitor
+
+#### Yaml File Configuration Service
+
+
+
+
+
 
 ## Lifecycle Tags
 Tags are used to record state and health information about routing objects, in particular about `HostProxy` objects.
