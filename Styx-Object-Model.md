@@ -159,8 +159,9 @@ We have implemented a "backwards compatibility mode" allowing existing deploymen
 
 #### Load Balancing Group
 
-Configuration Schema:
+Balances incoming traffic using _Power of 2_ algorithm among all group members. 
 
+Schema:
 ```
         val SCHEMA = `object`(
                 field("origins", string()),
@@ -171,6 +172,14 @@ Configuration Schema:
                 ))
         )
 ```
+
+Any named routing object can become a member regardless of type. The group membership is indicated by `origins` field, which is a non-empty string. Any object appropriately tagged with `origins` value automatically becomes a member. Suppose `origins` is `green`. Then any object tagged with `lbGroup=green` automatically becomes a group member.
+
+A routing object can be tagged with `state=active`, `state=unreachable` or `state=inactive` tags. A group member with `state` receives traffic only if it is `active`. It assumed `active` if the `state` tag is absent.
+
+* `state=active` means the object is administratively enabled, and reachable.
+* `state=unreachable` means the object is administratively enabled, but declared unreachable by the health check function.
+* `state=inactive` means the object is administratively disabled.
 
 #### Host Proxy
 
