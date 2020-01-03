@@ -155,18 +155,96 @@ The DAG thus becomes:
 
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
 
-### Object Reference
+### Routing Object Reference
 
 #### Load Balancing Group
 
+Configuration Schema:
+
+```
+        val SCHEMA = `object`(
+                field("origins", string()),
+                optional("originRestrictionCookie", string()),
+                optional("stickySession", `object`(
+                        field("enabled", bool()),
+                        field("timeoutSeconds", integer())
+                ))
+        )
+```
+
 #### Host Proxy
+
+```
+    public static final Schema.FieldType SCHEMA = object(
+            field("host", string()),
+            optional("tlsSettings", object(
+                    optional("trustAllCerts", bool()),
+                    optional("sslProvider", string()),
+                    optional("trustStorePath", string()),
+                    optional("trustStorePassword", string()),
+                    optional("protocols", list(string())),
+                    optional("cipherSuites", list(string())),
+                    optional("additionalCerts", list(object(
+                            field("alias", string()),
+                            field("certificatePath", string())
+                    ))),
+                    atLeastOne("trustAllCerts",
+                            "trustStorePath",
+                            "trustStorePassword",
+                            "protocols",
+                            "cipherSuites",
+                            "additionalCerts")
+            )),
+            optional("connectionPool", object(
+                    optional("maxConnections", integer()),
+                    optional("maxPendingConnections", integer()),
+                    optional("connectTimeoutMillis", integer()),
+                    optional("socketTimeoutMillis", integer()),
+                    optional("pendingConnectionTimeoutMillis", integer()),
+                    optional("connectionExpirationSeconds", integer()),
+                    atLeastOne("maxConnections",
+                            "maxPendingConnections",
+                            "connectTimeoutMillis",
+                            "socketTimeoutMillis",
+                            "pendingConnectionTimeoutMillis",
+                            "connectionExpirationSeconds")
+            )),
+            optional("responseTimeoutMillis", integer()),
+            optional("metricPrefix", string())
+    );
+```
 
 #### Condition Router
 
+```
+    public static final Schema.FieldType SCHEMA = object(
+            field("routes", list(object(
+                    field("condition", string()),
+                    field("destination", routingObject()))
+            )),
+            optional("fallback", routingObject())
+    );
+```
+
 #### Path Prefix Router
+
+```
+    public static final Schema.FieldType SCHEMA = object(
+            field("routes", list(object(
+                    field("prefix", string()),
+                    field("destination", routingObject()))
+            ))
+    );
+```
 
 #### Interceptor Pipeline
 
+```
+    public static final Schema.FieldType SCHEMA = object(
+            optional("pipeline", or(string(), list(string()))),
+            field("handler", routingObject())
+    );
+```
 
 ## Control Plane Objects
 
