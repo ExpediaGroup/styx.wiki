@@ -74,6 +74,15 @@ routingObjects:
 
 ```
 
+## Control Plane Objects
+
+Control plane objects are long running processes that configure and monitor the data plane objects, but won't participate in data plane processing. They are used for
+
+1) Configuring the data plane from external configuration sources.
+2) Monitoring and health checking.
+3) Exposing metrics and information.
+
+
 ## Data Plane Objects
 
 Styx data plane is a directed acyclic graph of named rouging objects. Each in some way processing
@@ -155,7 +164,7 @@ The DAG thus becomes:
 
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
 
-### Routing Object Reference
+## Routing Object Reference
 
 #### Load Balancing Group
 
@@ -273,11 +282,26 @@ A container for running Styx interceptors, both external plugins and built in in
 
 See [Styx User Manual](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#httpinterceptorpipeline) for details.
 
-## Control Plane Objects
 
-### Object Reference
+## Control Plane Object Reference
 
 #### Health Check Monitor
+
+Monitors a group of routing objects. The group membership follows the `LoadBalancingGroup` configuration: the `objects=GROUPNAME` field identifies the group name, and the objects tagged with `lbGroup=GROUPNAME` are included in the monitoring group.
+
+Schema:
+```
+        val SCHEMA = SchemaDsl.`object`(
+                field("objects", string()),
+                optional("path", string()),
+                optional("timeoutMillis", integer()),
+                optional("intervalMillis", integer()),
+                optional("healthyThreshold", integer()),
+                optional("unhealthyThreshold", integer())
+        )
+```
+
+The monitor works by probing its group members for availability. A probe is considered successful, if the underlying object produces a response with HTTP status code less than 400.
 
 #### Yaml File Configuration Service
 
