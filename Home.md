@@ -17,7 +17,7 @@ Documentation:
 
 Design and Implementation:
 
-* [Routing Object Model](https://github.com/HotelsDotCom/styx/wiki/Routing-Object-Engine)
+* [Routing Object Model](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model)
 
 Discussion forums:
 
