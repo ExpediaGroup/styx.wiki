@@ -76,8 +76,19 @@ routingObjects:
 
 ## Data Plane Objects
 
-You will use routing objects to declare the data plane behaviour. 
-The previous example corresponds to the following data plane object graph:
+Styx data plane is a directed acyclic graph of named rouging objects. Each in some way processing
+the request passing through. Request messages enter the data plane typically at the root object (but can
+be any other named object) and they trickle down some path towards the leaf. Response messages
+follow the same path, but from leaf to root.
+
+The data plane is declared in the routing object configuration.
+
+There are two ways to specify relationships between the objects: 1) a named reference or 2) embedding
+an anonymous object.
+
+The previous configuration example demonstrates named references. Each object is named,
+and the forwarding graph is formed by the named references between the objects. The previous
+configuration can be illustrated as:
 
 ```
   PathPrefixRouter 
@@ -96,6 +107,51 @@ The previous example corresponds to the following data plane object graph:
                                                   +--- HostProxy 
                                                        (tag: apiServer)
 ```
+
+We could also embed the two `LoadBalancingGroup` objects in `PathPrefixRouter`. Like so:
+
+```
+routingObjects:
+  root:
+    type: PathPrefixRouter
+    config:
+      routes:
+        - prefix: /, 
+          destination:
+            type: LoadBalancingGroup
+            config:
+              origins: landing
+
+        - prefix: /api/, 
+          destination:
+            type: LoadBalancingGroup
+            config:
+              origins: apiServer
+  ...
+```
+
+By embedding the `LoadBalancingGroup` objects, we have eliminated them from the data 
+plane graph. The relevant functionality is now appears in the root `PathPrefixRouter`.
+The DAG thus becomes:
+
+```
+  PathPrefixRouter 
+          |                             +--- HostProxy 
+          |  "/" (app: landing)         |    (tag: landing)     
+          +-----------------------------+
+          |                             |
+          |                             +--- HostProxy 
+          |                                  (tag: landing)
+          |
+          |  "/api/" (app: apiServer)
+          +-----------------------------+--- HostProxy 
+                                        |    (tag: apiServer)
+                                        |
+                                        +--- HostProxy 
+                                             (tag: apiServer)
+```
+
+
 
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
 
