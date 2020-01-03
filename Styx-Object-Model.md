@@ -301,7 +301,14 @@ Schema:
         )
 ```
 
-The monitor works by probing its group members for availability. A probe is considered successful, if the underlying object produces a response with HTTP status code less than 400.
+The health check monitor is intended for probing `HostProxy` objects (because they communicate over the network). But as with `LoadBalancingGroup` any type of object can be a group member.
+
+The monitor periodically probes its group members. A probe is considered successful when the underlying object responses with a successful HTTP status code (less than 400).
+
+It tags the healthy group members with `state=active`, and unhealthy or unreachable members with `state=unreachable`.
+
+The [Lifecycle Tags](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model#lifecycle-tags) section below provides more information about health check provider object tagging policy.
+
 
 #### Yaml File Configuration Service
 
