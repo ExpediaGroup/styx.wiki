@@ -80,20 +80,21 @@ You will use routing objects to declare the data plane behaviour.
 The previous example corresponds to the following data plane object graph:
 
 ```
-      PathPrefixRouter 
-              |                                       +--- HostProxy (tag: landing)
-              |  "/"                                  |         
-              +------------> LoadBalancingGroup ------+
-              |                app: landing           |
-              |                                       +--- HostProxy (tag: landing)
-              |
-              |
-              |
-              |  "/api/"
-              +------------> LoadBalancingGroup ------+--- HostProxy (tag: apiServer)
-                               app: apiServer         |
-                                                      +--- HostProxy (tag: apiServer)
-
+  PathPrefixRouter 
+          |                                       +--- HostProxy 
+          |  "/"                                  |    (tag: landing)     
+          +------------> LoadBalancingGroup ------+
+          |                app: landing           |
+          |                                       +--- HostProxy 
+          |                                            (tag: landing)
+          |
+          |
+          |  "/api/"
+          +------------> LoadBalancingGroup ------+--- HostProxy 
+                           app: apiServer         |    (tag: apiServer)
+                                                  |
+                                                  +--- HostProxy 
+                                                       (tag: apiServer)
 ```
 
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
