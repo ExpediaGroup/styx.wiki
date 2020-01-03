@@ -183,6 +183,8 @@ A routing object can be tagged with `state=active`, `state=unreachable` or `stat
 
 #### Host Proxy
 
+Relays traffic to the configured remote host.
+
 ```
     public static final Schema.FieldType SCHEMA = object(
             field("host", string()),
@@ -223,7 +225,12 @@ A routing object can be tagged with `state=active`, `state=unreachable` or `stat
     );
 ```
 
+This object is always a terminal object in the data path. It cannot pass the traffic any further. It always produces a response.
+
+
 #### Condition Router
+
+Performs a routing decision based on some condition.
 
 ```
     public static final Schema.FieldType SCHEMA = object(
@@ -235,7 +242,14 @@ A routing object can be tagged with `state=active`, `state=unreachable` or `stat
     );
 ```
 
+See [The Styx Manual](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#conditionrouter) for details.
+
+
 #### Path Prefix Router
+
+Performs a routing decision based on longest URL path prefix match.
+
+Similar to [ConditionRouter](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#conditionrouter) but the condition is always a path prefix.
 
 ```
     public static final Schema.FieldType SCHEMA = object(
@@ -248,12 +262,16 @@ A routing object can be tagged with `state=active`, `state=unreachable` or `stat
 
 #### Interceptor Pipeline
 
+A container for running Styx interceptors, both external plugins and built in interceptors.
+
 ```
     public static final Schema.FieldType SCHEMA = object(
             optional("pipeline", or(string(), list(string()))),
             field("handler", routingObject())
     );
 ```
+
+See [Styx User Manual](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#httpinterceptorpipeline) for details.
 
 ## Control Plane Objects
 
