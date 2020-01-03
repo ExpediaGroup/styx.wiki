@@ -171,7 +171,7 @@ See [Routing Object Reference](https://github.com/HotelsDotCom/styx/wiki/Styx-Ob
 
 ## Routing Object Reference
 
-#### Load Balancing Group
+#### LoadBalancingGroup
 
 Balances incoming traffic using _Power of 2_ algorithm among all group members. 
 
@@ -195,7 +195,7 @@ A routing object can be tagged with `state=active`, `state=unreachable` or `stat
 * `state=unreachable` means the object is administratively enabled, but declared unreachable by the health check function.
 * `state=inactive` means the object is administratively disabled.
 
-#### Host Proxy
+#### HostProxy
 
 Relays traffic to the configured remote host.
 
@@ -242,7 +242,7 @@ Relays traffic to the configured remote host.
 This object is always a terminal object in the data path. It cannot pass the traffic any further. It always produces a response.
 
 
-#### Condition Router
+#### ConditionRouter
 
 Performs a routing decision based on some condition.
 
@@ -259,7 +259,7 @@ Performs a routing decision based on some condition.
 See [The Styx Manual](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#conditionrouter) for details.
 
 
-#### Path Prefix Router
+#### PathPrefixRouter
 
 Performs a routing decision based on longest URL path prefix match.
 
@@ -274,7 +274,7 @@ Similar to [ConditionRouter](https://github.com/HotelsDotCom/styx/blob/master/do
     );
 ```
 
-#### Interceptor Pipeline
+#### InterceptorPipeline
 
 A container for running Styx interceptors, both external plugins and built in interceptors.
 
@@ -288,9 +288,28 @@ A container for running Styx interceptors, both external plugins and built in in
 See [Styx User Manual](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md#httpinterceptorpipeline) for details.
 
 
+#### StaticResponseHandler
+
+Responds with a HTTP response.
+
+NOTE: We are likely to rename this to `StaticResponse`.
+
+```
+    public static final Schema.FieldType SCHEMA = object(
+            field("status", integer()),
+            optional("content", string()),
+            optional("headers", list(object(
+                    field("name", string()),
+                    field("value", string())
+            ))));
+```
+
+This is a terminal object that cannot pass the request any further. Guaranteed to always respond with given response parameters.
+
+
 ## Control Plane Object Reference
 
-#### Health Check Monitor
+#### HealthCheckMonitor
 
 Monitors a group of routing objects. The group membership follows the `LoadBalancingGroup` configuration: the `objects=GROUPNAME` field identifies the group name, and the objects tagged with `lbGroup=GROUPNAME` are included in the monitoring group.
 
@@ -315,7 +334,7 @@ It tags the healthy group members with `state=active`, and unhealthy or unreacha
 The [Lifecycle Tags](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model#lifecycle-tags) section below provides more information about health check provider object tagging policy.
 
 
-#### Yaml File Configuration Service
+#### YamlFileConfigurationService
 
 Configures Styx data plane from Styx origins yaml configuration. 
 
