@@ -82,6 +82,8 @@ Control plane objects are long running processes that configure and monitor the 
 2) Monitoring and health checking.
 3) Exposing metrics and information.
 
+See [Control Plane Object Reference](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model#control-plane-object-reference) for detailed information.
+
 
 ## Data Plane Objects
 
@@ -163,6 +165,9 @@ The DAG thus becomes:
 
 
 We have implemented a "backwards compatibility mode" allowing existing deployments to keep origins.yaml configuration with the new routing object engine (PR #458). It translates the origin file automatically in this routing object configuration.
+
+See [Routing Object Reference](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model#routing-object-reference) for detailed information.
+
 
 ## Routing Object Reference
 
@@ -312,9 +317,29 @@ The [Lifecycle Tags](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model
 
 #### Yaml File Configuration Service
 
+Configures Styx data plane from Styx origins yaml configuration. 
 
+```
+        val SCHEMA = SchemaDsl.`object`(
+                field("originsFile", string()),
+                optional("monitor", bool()),
+                optional("ingressObject", string())
+```
 
+Reads the [origins file](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md) from location given by `originsFile` field. It constructs a graph of routing objects corresponding to the yaml file and injects them to the styx object database: 
 
+- Creates a `HostProxy` object for each origin.
+- Creates `LoadBalancingGroup` for each BackendService.
+- When health checking is enabled, starts a `HealthCheckMonitor` for each `LoadBalancingGroup`.
+- Creates a `PathPrefixRouter` that is the root of the resulting object graph.
+
+The optional `ingressObject` gives a name to the root `PathPrefixRouter` object. When the `ingressObject` is absent, the root object is called `<service-name>-router`.
+
+You still need to configure Styx to pass the received traffic to the root object (by setting the `httpPipeline`). 
+
+You can configure multiple YamlFileConfigurationService objects, one for each origins file. But you will need to take care to avoid name clashes for the generated objects. 
+
+When `monitor` is true, the service automatically monitors for configuration changes, and reconfigures the data plane accordingly.
 
 
 ## Lifecycle Tags
