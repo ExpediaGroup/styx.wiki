@@ -18,6 +18,7 @@ Documentation:
 Design and Implementation:
 
 * [Styx Object Model](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model)
+* [Styx Data Path](https://github.com/HotelsDotCom/styx/wiki/Styx-Data-Path)
 
 Discussion forums:
 
