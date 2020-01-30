@@ -52,7 +52,7 @@ down the sender (remote end).
 * A back pressure request from a subscriber will unblock some queued content data packets, and ask for Netty 
 to produce more data.
 
-The `ByteStream` subscriber uses the reactive back pressure requests to control the rate at which the 
+The `ByteStream` subscriber uses reactive back pressure requests to control the rate at which the 
 publisher produces events. When Styx HTTP response writer (and request writer) consumes the byte stream, 
 in order to proxy the content body, it asks for one buffer at the time. Specifically it requests for 
 the next content packet only after the previous packet is successfully written to the Netty socket 
