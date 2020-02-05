@@ -43,21 +43,35 @@ into details here. But in a nutshell:
 * When `Publisher` produces or receive more than N events, it must discard, queue, or otherwise stop 
   emitting the excess events until the subscriber requests for more.
 
-Obviously we can’t just discard random user data packets. Therefore `ByteStream` content producer 
-queues any excess data, and suspends the underlying Netty channel until the subscriber is ready 
-to accept for more. This is how Styx implements flow control.
+Within Styx there are few `ByteStream` consumers with different back pressure characteristics. But
+because the `ByteStream` is consumable with standard Reactive Streams APIs, we aim to keep the underlying
+implementation flexible enough to cater for different use cases. The consumers within Styx are:
 
-* Queue excess data packets.
-* Suspend the Netty channel by setting its `autoRead` property to false. This stops Netty from issuing more `channelRead` events until we ask for more. This then fills the TCP receive window, and eventually slows 
-down the sender (remote end).
-* A back pressure request from a subscriber will unblock some queued content data packets, and ask for Netty 
-to produce more data.
+* `HttpResponseWriter` - Consumes the response body in order to proxy it. That is, to send it across the network to the remote recipient.
+* `HttpRequestOperation` - as above, but for the request body.
+* HTTP Content Aggregator - Aggregates the entire request/response body to a one single buffer. Therefore it disables the back pressure content, and consumes all at once.
+* Intermediate handlers and interceptors. Although usually they are neutral from back pressure point of view. 
 
-The `ByteStream` subscriber uses reactive back pressure requests to control the rate at which the 
-publisher produces events. When Styx HTTP response writer (and request writer) consumes the byte stream, 
-in order to proxy the content body, it asks for one buffer at the time. Specifically it requests for 
-the next content packet only after the previous packet is successfully written to the Netty socket 
-channel.
+
+### Flow Control
+
+When the `ByteStream` is sourced from a Netty channel (or more generally from a Network socket), it can't discard user data packets. Instead it queues all excess data until its consumer (reactive streams `Subscriber`) is able to accept more.
+
+Queuing will become a problem when the upstream or downstream is significantly faster than another. Consider a slow client downloading a large, say a 1GB file from a fast server. The file would end up sitting in Styx receive queue until the client gradually consumes it. We can't take many such clients before running out of memory:
+
+* Styx will exhaust Netty direct memory. 
+* Or it will exhaust JVM heap. Normally we need less direct memory than heap.
+
+Styx implements Flow Control to prevent this problem. Flow control adjusts the upstream and downstream speeds 
+to minimise the need for queuing. This is how it works.
+
+* `ByteStream` data producer queues all excess data packets.
+* It suspend Netty channel by setting its `autoRead` property to false. This stops Netty from issuing more `channelRead` events until we ask for more. This then fills the TCP receive window, and eventually slows down the remote sender.
+* Reactive `request()`s from a subscriber will dequeue some queued content. When the queue is exhausted, Styx asks Netty for more data. 
+
+Ultimately `ByteStream` subscriber uses back pressure `request`s to control the rate at which publisher produces events.
+
+Styx `HttpResponseWriter` (and request writer) consumes `ByteStream` one buffer at a time. It requests for the next one only after the preceding chunk has successfully been written to the Netty channel.
 
 ## FlowControllingHttpContentProducer
 
