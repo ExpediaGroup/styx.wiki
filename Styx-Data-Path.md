@@ -60,16 +60,27 @@ channel.
 
 ## FlowControllingHttpContentProducer
 
-A `FlowControllingHttpContentProducer` class implements the reactive back pressure, and it enforces the Reactive Streams event ordering. It mediates between the two asynchronous event sources:
+The `ByteStream` is non-opinionated of its underlying data source. You can create a `ByteStream` from Java `String` like so:
 
-Netty pipeline - produces content data (Buffer) events.
-Content subscriber - pulls content data via reactive backpressure protocol.
+    ByteStream.from("Hello!", UTF_8);
 
-The `FlowControllingHttpContentProducer` publishes real time networking events. It therefore has some specific requirements:
+Or from another `Publisher`:
+
+    Publisher p = createPublisher(...);
+    new ByteStream(p);
+
+The `FlowControllingPublisher` and `FlowControllingHttpContentProducer` classes implement a reactive `Publisher` to source `ByteStream` content from Netty channel. The former is just a shallow shim to implement the `Publisher` interface, while the latter does all the heavy lifting.
+
+The primary purpose of `FlowControllingHttpContentProducer` is to implement non blocking back pressure, and to enforce the Reactive Streams event order. It also mediates between asynchronous event sources:
+
+* Netty pipeline - produces content data (Buffer) events on the Netty IO thread.
+* Content subscriber - a reactive subscriber thread, and reactive back pressure requests. The subscriber runs on a separate thread.
+
+As it publishes "real time" networking events, it has some additional considerations:
 
 * It cannot lose any user data. All content chunks are queued until a subscriber subscribes.
 * It allows only one subscription. There is little point having a 2nd subscription half way through the stream.
-* It deals with network errors.
+* It has to deal with network errors, timeouts etc.
 
 We implemented `FlowControllingHttpContentProducer` using a Finite State Machine (FSM). 
 
