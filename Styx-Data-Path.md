@@ -40,7 +40,8 @@ into details here. But in a nutshell:
 
 * The `Subscriber` requests for N events.
 * The `Publisher` will emit up to the requested N events, and never more than the requested N events.
-* The `Publisher` would discard, queue, or otherwise avoid sending excess events until the subscriber requests for more.
+* When `Publisher` produces or receive more than N events, it must discard, queue, or otherwise stop 
+  emitting the excess events until the subscriber requests for more.
 
 Obviously we can’t just discard random user data packets. Therefore `ByteStream` content producer 
 queues any excess data, and suspends the underlying Netty channel until the subscriber is ready 
@@ -74,7 +75,7 @@ The `FlowControllingPublisher` and `FlowControllingHttpContentProducer` classes 
 The primary purpose of `FlowControllingHttpContentProducer` is to implement non blocking back pressure, and to enforce the Reactive Streams event order. It also mediates between asynchronous event sources:
 
 * Netty pipeline - produces content data (Buffer) events on the Netty IO thread.
-* Content subscriber - a reactive subscriber thread, and reactive back pressure requests. The subscriber runs on a separate thread.
+* Content subscriber - generates reactive back pressure requests that, and runs on a separate thread.
 
 As it publishes "real time" networking events, it has some additional considerations:
 
