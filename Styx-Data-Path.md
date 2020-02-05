@@ -30,7 +30,7 @@ a `LiveHttpResponse` comes back as an asynchronous reactive `Publisher` event.
 Both request and response body always flows through asynchronously via ByteStream publisher.
 
 `ByteStream` must support flow control. Without flow control Styx will ingest too much data at once
-and run out of memory.
+and run out of memory. We will discuss flow control in depth later in this document.
 
 ## ByteStream Content Publishers
 
