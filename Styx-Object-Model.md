@@ -1,6 +1,6 @@
 ## Problem Statement
 
-Styx application routing was originally designed around its origin [configuration file structure](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md), and it was rather monolithic unit. It was also built around `BackendService` and `Origin` object model serialised directly from the origins.yaml file. 
+Styx application routing was originally designed around its origin [configuration file structure](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md). It was built around `BackendService` and `Origin` object model serialised directly from the origins.yaml file. 
 
 The result is restrictive. For this reason we have designed a new highly compassable object model to specify how Styx routes incoming requests. Some of the early phases of the work is documented here: [Advanced Routing Configuration](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md).
 
