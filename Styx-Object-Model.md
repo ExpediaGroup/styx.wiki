@@ -2,7 +2,7 @@
 
 Styx application routing was originally designed around its origin [configuration file structure](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-origins.md). It was built around `BackendService` and `Origin` object model serialised directly from the origins.yaml file. 
 
-It was quite monolithic and not flexible for further changes. For this reason we have designed a new highly composable object model to specify how Styx routes incoming requests. Some of the early phases of the work is documented here: [Advanced Routing Configuration](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md).
+It was quite monolithic and not flexible for further changes. For this reason we have designed a new highly composable object model to route incoming requests. Some of the early phases of the work is documented here: [Advanced Routing Configuration](https://github.com/HotelsDotCom/styx/blob/master/docs/user-guide/configure-advanced-routing.md).
 
 As of writing (1.0.0.beta8 release) the new object model is still experimental. Therefore Styx Core contains both the old monolithic application routing engine and the new routing object engine.
 
