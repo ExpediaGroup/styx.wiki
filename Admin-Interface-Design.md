@@ -76,8 +76,23 @@ The object namespaces are per configuration object type:
 * Control plane: `/admin/providers/...`
 * Servers: `/admin/servers/...`
 
+In each namespace:
 
+* `GET /admin/<NAMESPACE>/objects` returns a list of configured objects in that namespace.
+* `GET /admin/<NAMESPACE>/objects/<:NAME>` returns a configuration for that object only
 
+In addition, for Styx data plane objects (`routing` namespace) only:
+
+* `PUT /admin/routing/objects/<:NAME>` Replaces this object with new configuration.
+* `DELETE /admin/routing/objects/<:NAME>` Removes this object.
+
+Limitations:
+
+* Only data plane routing objects can be modified or deleted. 
+  This was implemented for black box testing purposes. I think we should toggle this feature off
+  for production systems.
+
+* Can not modify individual routing attributes. The full object configuration must be uploaded.
 
 
 
