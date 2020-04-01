@@ -92,9 +92,11 @@ For Styx control plane and server objects (`providers` and `servers` namespaces)
 
 * `GET /admin/providers` - Renders an HTML list of all configured provider objects.
 
+* `GET /admin/providers/<:NAME>/status` - A provider object status.
+
 * `GET /admin/servers` - Renders an HTML list of all configured server objects.
 
-* `GET /admin/providers/<:NAME>/status` - A provider object status.
+* `GET /admin/servers/<:NAME>/port` - Returns the configured port number, if the server is running.
 
 
 Limitations:
@@ -103,7 +105,9 @@ Limitations:
   This was implemented for black box testing purposes. I think we should toggle this feature off
   for production systems.
 
-* Can not modify individual routing attributes. The full object configuration must be uploaded.
+* Can not modify individual (routing object) attributes. The full object configuration must be uploaded.
+
+* Can not query individual object attributes. The REST API always returns a full object configuration.
 
 
 ### Control Plane and Server Objects
