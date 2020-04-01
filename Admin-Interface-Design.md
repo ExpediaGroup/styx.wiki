@@ -110,7 +110,7 @@ Limitations:
 
 Control plane and the server objects are designed to be extensible. They can offer a custom interface which Styx makes available under:
 
-* `GET /admin/providers/<:NAME/<:EXTENSION-SUBPATH> - Invokes a custom endpoint on the provider object. 
+* `GET /admin/providers/<:NAME/<:EXTENSION-SUBPATH>` - Invokes a custom endpoint on the provider object. 
 
 This endpoints vary between the provider object types.
 
