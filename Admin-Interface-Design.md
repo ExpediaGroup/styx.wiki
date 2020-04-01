@@ -67,6 +67,8 @@ servers:
 
 ## RESTful Admin Interface
 
+### Common Interface
+
 The new object model lends itself very well to a RESTful API. 
 We have implemented a following structure so far:
 
@@ -81,10 +83,19 @@ In each namespace (`routing`/`providers`/`servers`):
 * `GET /admin/<NAMESPACE>/objects` returns a list of configured objects in that namespace.
 * `GET /admin/<NAMESPACE>/objects/<:NAME>` returns a configuration for that object only
 
-In addition, for Styx data plane objects (`routing` namespace) only:
+For Styx data plane objects (`routing` namespace) only:
 
 * `PUT /admin/routing/objects/<:NAME>` Replaces this object with new configuration.
 * `DELETE /admin/routing/objects/<:NAME>` Removes this object.
+
+For Styx control plane and server objects (`providers` and `servers` namespaces) only:
+
+* `GET /admin/providers` - Renders an HTML list of all configured provider objects.
+
+* `GET /admin/servers` - Renders an HTML list of all configured server objects.
+
+* `GET /admin/providers/<:NAME>/status` - A provider object status.
+
 
 Limitations:
 
@@ -93,4 +104,14 @@ Limitations:
   for production systems.
 
 * Can not modify individual routing attributes. The full object configuration must be uploaded.
+
+
+### Control Plane and Server Objects
+
+Control plane and the server objects are designed to be extensible. They can offer a custom interface which Styx makes available under:
+
+* `GET /admin/providers/<:NAME/<:EXTENSION-SUBPATH> - Invokes a custom endpoint on the provider object. 
+
+This endpoints vary between the provider object types.
+
 
