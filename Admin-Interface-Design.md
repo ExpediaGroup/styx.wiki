@@ -76,7 +76,7 @@ The object namespaces are per configuration object type:
 * Control plane: `/admin/providers/...`
 * Servers: `/admin/servers/...`
 
-In each namespace:
+In each namespace (`routing`/`providers`/`servers`):
 
 * `GET /admin/<NAMESPACE>/objects` returns a list of configured objects in that namespace.
 * `GET /admin/<NAMESPACE>/objects/<:NAME>` returns a configuration for that object only
@@ -93,7 +93,4 @@ Limitations:
   for production systems.
 
 * Can not modify individual routing attributes. The full object configuration must be uploaded.
-
-
-
 
