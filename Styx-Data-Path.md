@@ -109,3 +109,6 @@ Other important scenarios to consider, are:
 * Threading model, and lock free operation
 * TCP connection closure
 
+The detailed design for the finite state machine is described here: 
+https://github.com/HotelsDotCom/styx/wiki/Flow-Controlling-Content-Producer
+
