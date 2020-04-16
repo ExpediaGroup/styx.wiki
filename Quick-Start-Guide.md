@@ -23,15 +23,28 @@
 
 **Note:** the default Styx config file is located at `<YOUR_INSTALL_DIR>/conf/default.yml`
 
-### Troubleshooting
+## Troubleshooting
 
-**Problem**
+### Problem
+
+IntelliJ Idea editor fails to compile test classes in `styx-NNN` module.
+
+#### Solution
+
+Ensure the module is marked as `test-sources` in your editor. 
+
+1. In the *Project* window, highlight the module test sources directory. For example `styx/components/proxy/src/test/kotlin`. 
+1. Right click to bring up the context menu. Choose *Mark Directory as* / *Test Sources Root*.
+1. This should fix the problem. You may have to do a maven refresh for the changes to take effect.
+
+
+### Problem
 
 Styx fail to start with the message: 
 
 `Failed to load any of the given libraries: [netty_tcnative_osx_x86_64, netty_tcnative]`
 
-**Explanation**
+#### Explanation
 
 This may be caused by your system not supporting `OPENSSL`.
 
@@ -49,7 +62,7 @@ See the following section in `<YOUR_INSTALL_DIR>/conf/default.yml`:
               sessionTimeoutMillis: 300000
               sessionCacheSize: 20000
 
-**Solution**
+#### Solution
 
 This can be solved in one of various ways.
 
