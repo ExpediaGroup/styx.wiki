@@ -75,24 +75,24 @@ We have implemented a following structure so far:
 The object namespaces are per configuration object type:
  
 * Data path: `/admin/routing/...`
-* Control plane: `/admin/providers/...`
+* Control plane: `/admin/provider/...`
 * Servers: `/admin/servers/...`
 
-In each namespace (`routing`/`providers`/`servers`):
+In each namespace (`routing`/`provider`/`servers`):
 
 * `GET /admin/<NAMESPACE>/objects` returns a list of configured objects in that namespace.
-* `GET /admin/<NAMESPACE>/objects/<:NAME>` returns a configuration for that object only
+* `GET /admin/<NAMESPACE>/object/<:NAME>` returns a configuration for that object only
 
 For Styx data plane objects (`routing` namespace) only:
 
-* `PUT /admin/routing/objects/<:NAME>` Replaces this object with new configuration.
-* `DELETE /admin/routing/objects/<:NAME>` Removes this object.
+* `PUT /admin/routing/object/<:NAME>` Replaces this object with new configuration.
+* `DELETE /admin/routing/object/<:NAME>` Removes this object.
 
 For Styx control plane and server objects (`providers` and `servers` namespaces) only:
 
 * `GET /admin/providers` - Renders an HTML list of all configured provider objects.
 
-* `GET /admin/providers/<:NAME>/status` - A provider object status.
+* `GET /admin/provider/<:NAME>/status` - A provider object status.
 
 * `GET /admin/servers` - Renders an HTML list of all configured server objects.
 
@@ -114,8 +114,8 @@ Limitations:
 
 Control plane and the server objects are designed to be extensible. They can offer a custom interface which Styx makes available under:
 
-* `GET /admin/providers/<:NAME/<:EXTENSION-SUBPATH>` - Invokes a custom endpoint on the provider object. 
+* `GET /admin/provider/<:NAME/<:EXTENSION-SUBPATH>` - Invokes a custom endpoint on the provider object. 
 
-This endpoints vary between the provider object types.
+These endpoints vary between the provider object types.
 
 
