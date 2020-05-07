@@ -168,6 +168,48 @@ We have implemented a "backwards compatibility mode" allowing existing deploymen
 
 See [Routing Object Reference](https://github.com/HotelsDotCom/styx/wiki/Styx-Object-Model#routing-object-reference) for detailed information.
 
+## Server Object Reference
+
+#### HttpServer
+
+Opens a TCP server socket for incoming HTTP messages. Passes the incoming 
+HTTP messages to Styx data plane.
+
+Configuration schema:
+
+```
+    val SCHEMA = `object`(
+            field("port", integer()),
+            field("handler", string()),
+            optional("compressResponses", bool()),
+            optional("tlsSettings", `object`(
+                    optional("sslProvider", string()),
+                    optional("certificateFile", string()),
+                    optional("certificateKeyFile", string()),
+                    optional("sessionTimeoutMillis", integer()),
+                    optional("sessionCacheSize", integer()),
+                    optional("cipherSuites", list(string())),
+                    optional("protocols", list(string()))
+            )),
+
+            optional("maxInitialLength", integer()),
+            optional("maxHeaderSize", integer()),
+            optional("maxChunkSize", integer()),
+
+            optional("requestTimeoutMillis", integer()),
+            optional("keepAliveTimeoutMillis", integer()),
+            optional("maxConnectionsCount", integer()),
+
+            optional("bossExecutor", string()),
+            optional("workerExecutor", string())
+    )
+```
+
+Important fields: 
+
+* `port` - A TPC port number to listen to. Pass `0` to automatically allocate a free port.
+* `handler` - A Styx routing object reference. Passes all received traffic to this styx routing object. Returns 502 Bad Gateway if this object doesn't exist. 
+
 
 ## Routing Object Reference
 
